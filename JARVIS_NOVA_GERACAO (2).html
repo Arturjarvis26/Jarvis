@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06111d"><title>J.A.R.V.I.S.</title>
+<style>
+:root{--c:#59e7ff;--g:#d7b56d;--bg:#06111d;--p:#0b1e2d;--line:#1b5268}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 38%,#123b52 0,#081827 42%,#030811 100%);color:#e9faff;font-family:Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;padding:17px 22px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:2px;color:var(--c)}
+header b{color:#b4cbd5;font-weight:400}main{max-width:1120px;margin:auto;padding:24px 18px}
+.kicker{text-align:center;color:var(--g);font-size:10px;letter-spacing:4px;margin:8px}
+h1{text-align:center;font-size:clamp(30px,6vw,48px);letter-spacing:9px;font-weight:400;margin:8px}h1 span{color:var(--c)}
+.sub{text-align:center;color:#89a9b9;font-size:10px;letter-spacing:3px;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;align-items:stretch}
+.panel{background:linear-gradient(145deg,#0d2638ed,#071522f5);border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 12px 30px #0005}
+.panel h2{font-size:10px;color:var(--g);letter-spacing:2px;font-weight:500;margin:0 0 15px}
+.value{font-size:24px;color:var(--c);margin:5px 0}.muted{font-size:11px;line-height:1.6;color:#91adbb}
+.center{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;min-height:260px}
+.orb{width:165px;height:165px;border-radius:50%;border:1px solid var(--c);background:radial-gradient(circle,#237c98,#0b344a 48%,#06121e 72%);box-shadow:0 0 24px #43dfff88,inset 0 0 30px #43dfff55;position:relative;display:grid;place-items:center;cursor:pointer;color:white}
+.orb:before,.orb:after{content:"";position:absolute;inset:-10px;border:1px solid #57e5ff99;border-radius:50%;animation:spin 16s linear infinite}.orb:after{inset:-19px;border-style:dashed;animation-direction:reverse;opacity:.5}
+@keyframes spin{to{transform:rotate(360deg)}}.orb strong{font-size:20px;letter-spacing:3px}.orb small{display:block;color:#a7efff;font-size:9px;letter-spacing:2px;margin-top:8px}
+.hint{font-size:11px;color:#91adbb;margin-top:22px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.command{display:flex;gap:8px;max-width:760px;margin:18px auto 0}input{flex:1;min-width:0;padding:14px;border-radius:9px;background:#061522;border:1px solid var(--line);color:white;font-size:14px}
+button{background:linear-gradient(135deg,#12617a,#12334a);border:1px solid #369bb5;color:white;border-radius:9px;padding:12px 16px;font-weight:bold;letter-spacing:1px;cursor:pointer}
+button:active{transform:scale(.98)}.alt{background:#091a28;border-color:var(--line);font-size:11px}
+.answer{max-width:760px;margin:10px auto;padding:14px;border:1px solid var(--line);background:#061522cc;border-radius:9px;font-size:13px;line-height:1.5;min-height:46px}
+.foot{text-align:center;color:#567586;font-size:9px;letter-spacing:1px;margin:24px 0}
+@media(max-width:700px){header{padding:14px}.grid{grid-template-columns:1fr}.center{grid-row:1;min-height:240px}.three{grid-template-columns:1fr}.orb{width:148px;height:148px}.command{flex-wrap:wrap}.command input{flex-basis:100%}.command button{flex:1}.command label{flex-basis:100%}#voiceSelect{flex-basis:100%}}
+
+/* MODO PAISAGEM — celular deitado */
+@media (orientation: landscape) and (max-height: 600px) {
+  body { min-height: 100svh; overflow-y: auto; }
+  header { padding: 8px 18px; }
+  main { width: min(100%, 1180px); padding: 8px 18px 14px; }
+  h1 { font-size: clamp(20px, 4vw, 32px); margin: 3px 0; letter-spacing: 7px; }
+  .kicker, .sub { margin: 3px; }
+  .center { min-height: 0; padding: 6px 0 10px; }
+  .orb-wrap { transform: scale(.72); transform-origin: center; margin: -34px 0; }
+  .panels, .dashboard, .bottom-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (orientation: portrait) {
+  main { padding-left: 12px; padding-right: 12px; }
+}
+
+</style>
+<style>
+:root{--cyan:#73f4ff;--blue:#438cff;--violet:#a879ff;--gold:#d9c58d}
+body{background:radial-gradient(ellipse at 50% 42%,#162e61 0,#09152e 42%,#020611 100%);color:#effaff}
+body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(#54dfff0b 1px,transparent 1px),linear-gradient(90deg,#54dfff0b 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse,#000 20%,transparent 82%)}
+body:after{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg,transparent,#5e9aff12,transparent,#b26bff12,transparent);animation:nebula 28s linear infinite}
+@keyframes nebula{to{transform:rotate(360deg)}}
+header{border-color:#58dfff35;text-shadow:0 0 12px #5bdfff66}
+.panel{background:linear-gradient(145deg,#10264bdc,#071225ee);border:1px solid #64dfff3d;box-shadow:0 14px 38px #0008,inset 0 0 22px #3d8bff0c;backdrop-filter:blur(12px)}
+.center{position:relative;overflow:hidden;min-height:320px}
+.center:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#397dff28,transparent 68%);filter:blur(8px)}
+.orb{width:190px;height:190px;z-index:2;border:1px solid #8cfaff;background:radial-gradient(circle at 36% 28%,#d5ffff 0,#63dfff 5%,#2366a9 22%,#102b61 47%,#060d22 72%);box-shadow:0 0 14px #5df7ff,0 0 48px #387dffba,0 0 100px #895bff55,inset 0 0 28px #b5ffff8c;animation:floatOrb 5s ease-in-out infinite}
+.orb:before{inset:-12px;border:2px solid transparent;border-top-color:#a9ffff;border-bottom-color:#9b77ff;box-shadow:0 0 18px #54dfff99;animation:spin 7s linear infinite}
+.orb:after{inset:-25px;border:1px dashed #91aaffaa;box-shadow:0 0 20px #4e8fff66;animation:spin 18s linear infinite}
+@keyframes floatOrb{50%{transform:translateY(-7px);box-shadow:0 0 20px #5df7ff,0 0 62px #387dffdd,0 0 120px #895bff77,inset 0 0 34px #b5ffffaa}}
+.orb strong{font-size:20px;text-shadow:0 0 15px #fff;letter-spacing:3px}
+.orb small{color:#d8ffff}
+.hud{position:absolute;inset:8px;pointer-events:none;color:#75dfffa8;font:8px/1.4 monospace;letter-spacing:1px}
+.hud span{position:absolute;max-width:110px;animation:blink 2.8s infinite}
+.hud span:nth-child(1){top:9%;left:4%}.hud span:nth-child(2){top:15%;right:3%;animation-delay:.8s}.hud span:nth-child(3){bottom:13%;left:2%;animation-delay:1.3s}.hud span:nth-child(4){bottom:9%;right:3%;animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1;text-shadow:0 0 9px #6ff}}
+#codeRain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.2;pointer-events:none}
+.command button,button{box-shadow:0 0 18px #238eff30}
+button:hover{filter:brightness(1.2);box-shadow:0 0 22px #50dfff66}
+.answer{border-color:#5ddfff55;background:#07152be8}
+#state{color:#a8eaff}
+@media (orientation:landscape) and (max-height:600px){.center{min-height:270px}.orb{width:160px;height:160px}.orb:before{inset:-10px}.orb:after{inset:-20px}}
+</style>
+
+
+<style>
+:root{
+ --ice:#b9fbff;--cyan:#57eaff;--electric:#4b9cff;--violet:#a58bff;
+ --glass:rgba(10,22,48,.72);--stroke:rgba(119,221,255,.23);
+ --muted:#91a9c8;--gold:#e8d5a3;
+}
+*{scrollbar-color:#245a85 #071020}
+body{
+ background:
+  radial-gradient(ellipse at 50% 24%,rgba(45,115,218,.23),transparent 36%),
+  radial-gradient(ellipse at 15% 78%,rgba(102,65,204,.15),transparent 34%),
+  radial-gradient(ellipse at 88% 70%,rgba(28,177,215,.12),transparent 32%),
+  linear-gradient(145deg,#030713 0%,#081329 48%,#030713 100%);
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+ letter-spacing:.01em;
+}
+body:before{opacity:.8;background-size:42px 42px;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+body:after{opacity:.7}
+header{
+ position:sticky;top:0;z-index:5;padding:15px clamp(14px,4vw,46px);
+ background:rgba(3,8,22,.72);backdrop-filter:blur(18px);
+ border-bottom:1px solid rgba(113,220,255,.17);
+ box-shadow:0 8px 30px #0003;
+}
+header strong{font-size:12px;letter-spacing:3px;color:#eafaff}
+header em{font-style:normal;color:#79dfff;font-weight:400}
+header b{font-size:9px;letter-spacing:2px;display:flex;align-items:center;gap:9px}
+.brand-mark{color:#a78bfa;font-size:18px;vertical-align:-2px;margin-right:5px;text-shadow:0 0 15px #9a7bff}
+.live-dot,.status-orb,.answer-pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:#55f6c2;box-shadow:0 0 12px #55f6c2;animation:pulseDot 1.8s infinite}
+@keyframes pulseDot{50%{opacity:.4;box-shadow:0 0 3px #55f6c2}}
+main{max-width:1260px;padding:clamp(20px,4vw,42px) clamp(14px,3vw,34px) 28px}
+.kicker{font-size:9px;letter-spacing:5px;color:#9d9afc;text-shadow:0 0 18px #8274ff77}
+h1{font-weight:300;letter-spacing:clamp(6px,1.5vw,13px);font-size:clamp(36px,7vw,64px);text-shadow:0 0 34px #55dfff3a;margin:8px 0}
+h1 span{color:#7ceeff;text-shadow:0 0 24px #5cecff}
+.sub{font-size:9px;letter-spacing:clamp(1px,.6vw,4px);color:#8ca9cc;margin-bottom:30px}
+.sub span{color:#7d7aff;margin:0 7px}
+.grid{grid-template-columns:minmax(0,1fr) minmax(280px,1.35fr) minmax(0,1fr);gap:18px}
+.panel{
+ position:relative;overflow:hidden;border-radius:19px;padding:22px;
+ background:linear-gradient(145deg,rgba(17,35,70,.82),rgba(5,13,31,.88));
+ border:1px solid var(--stroke);
+ box-shadow:0 20px 55px #0005,inset 0 1px 0 #d5f7ff0b,0 0 35px #317dff0b;
+ backdrop-filter:blur(16px);
+}
+.panel:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#8deaff09,transparent 38%,#a68cff08)}
+.panel h2{position:relative;color:#a9c5e9;font-size:9px;letter-spacing:2.8px}
+.value{font-size:clamp(19px,2.5vw,28px);font-weight:300;letter-spacing:1px;color:#a5f4ff;text-shadow:0 0 18px #4ddfff35}
+.muted{color:#9aaecb;font-size:11px;line-height:1.8}
+.center{min-height:360px;border-color:#8b9eff45;background:radial-gradient(ellipse at 50% 48%,#172f65aa,transparent 58%),linear-gradient(145deg,#101d42dd,#050d22f2)}
+.center:after{content:"";position:absolute;inset:13px;border:1px solid #8ddfff14;border-radius:13px;pointer-events:none}
+.center:before{width:360px;height:360px;background:radial-gradient(circle,#497eff32,transparent 67%);animation:glowBreathe 5s ease-in-out infinite}
+@keyframes glowBreathe{50%{opacity:.45;transform:scale(1.16)}}
+.orb{
+ width:clamp(168px,20vw,220px);height:clamp(168px,20vw,220px);
+ border:1px solid #b7fbff;background:
+ radial-gradient(circle at 35% 24%,#fff 0%,#a8faff 2%,#53c9ff 7%,#2866c8 22%,#152b69 48%,#070d24 73%);
+ box-shadow:0 0 12px #9ffaff,0 0 35px #42bfffba,0 0 90px #705bff77,inset 0 0 35px #c4ffffa8;
+ animation:orbBreath 4.5s ease-in-out infinite;
+}
+@keyframes orbBreath{50%{box-shadow:0 0 20px #9ffaff,0 0 55px #42bfffdd,0 0 120px #705bff99,inset 0 0 45px #c4ffffc9}}
+.orb:before{inset:-14px;border-width:2px;border-top-color:#c4ffff;border-bottom-color:#b5a2ff;filter:drop-shadow(0 0 8px #70eaff)}
+.orb:after{inset:-28px;border:1px dashed #a9c4ff88}
+.orb strong{font-size:19px;letter-spacing:3.5px}
+.orb small{font-size:8px;letter-spacing:2.5px;color:#e0ffff}
+.orb.listening{animation:orbListen .8s ease-in-out infinite alternate}
+@keyframes orbListen{to{transform:scale(1.07);filter:brightness(1.25)}}
+.hud{color:#91caffbb;font-size:8px;letter-spacing:1.2px}
+.hint{font-size:10px;letter-spacing:1px;color:#b4c8e8}
+.three{gap:18px;margin-top:18px}
+.service-panel{min-height:190px}
+.service-icon{font-size:23px;color:#8deeff;margin-bottom:12px;text-shadow:0 0 18px #59cfff88}
+.service-panel .value{font-size:20px}
+.module-state{display:inline-flex;margin-top:15px;padding:6px 9px;border:1px solid #8a9bbf35;border-radius:30px;color:#aab9d5;font-size:8px;letter-spacing:1.2px;background:#a5caff09}
+.module-state.pending{color:#d8c8a0;border-color:#d8c8a033}
+.system-panel .value{display:flex;align-items:center;gap:10px}
+.status-orb{background:#61e9bd}
+.mini-meter{display:flex;gap:4px;align-items:end;height:24px;margin-top:16px}
+.mini-meter i{width:4px;border-radius:5px;background:linear-gradient(#a98cff,#51dfff);height:var(--h,45%);animation:meter 1s ease-in-out infinite alternate}
+.mini-meter i:nth-child(3n){--h:90%;animation-delay:.2s}.mini-meter i:nth-child(3n+1){--h:55%;animation-delay:.5s}.mini-meter i:nth-child(3n+2){--h:72%;animation-delay:.8s}
+@keyframes meter{to{height:18%}}
+.command{max-width:900px;gap:10px;margin-top:20px}
+input,#voiceSelect{font:inherit;background:rgba(5,14,32,.9)!important;border:1px solid #70cfff38!important;border-radius:12px!important;color:#effaff!important;box-shadow:inset 0 1px 12px #0004}
+input{padding:16px 18px}
+input::placeholder{color:#7389aa}
+button{border-radius:12px;background:linear-gradient(120deg,#176c9e,#5147a2);border:1px solid #8aeaff66;padding:13px 18px;box-shadow:0 8px 24px #246fff30, inset 0 1px 0 #fff2;transition:transform .2s,filter .2s,box-shadow .2s}
+button:hover{transform:translateY(-1px);filter:brightness(1.15);box-shadow:0 10px 30px #3e8fff55}
+.alt{background:linear-gradient(120deg,#121f3d,#25234e);border-color:#9a9eff55}
+#voiceSelect{padding:13px!important;min-height:44px}
+.answer-shell{max-width:900px;margin:14px auto 0;padding:13px 16px 15px;border:1px solid #6ccfff30;border-radius:15px;background:rgba(5,13,30,.7);box-shadow:0 12px 35px #0003}
+.answer-label{display:flex;align-items:center;gap:9px;color:#9ab7dc;font-size:8px;letter-spacing:2px}
+.answer-pulse{width:5px;height:5px;background:#9a8aff;box-shadow:0 0 10px #9a8aff}
+.answer{max-width:none;margin:8px 0 0;padding:4px 0 0;border:0;background:transparent;color:#e4f4ff;min-height:38px;font-size:13px;line-height:1.75}
+.connection-strip{max-width:900px;margin:15px auto 0;padding:15px 17px;display:flex;align-items:center;gap:14px;border:1px solid #9b8cff35;border-radius:15px;background:linear-gradient(110deg,#171a3caa,#07162aaa)}
+.connection-symbol{font-size:26px;color:#b3a0ff;text-shadow:0 0 18px #a58bff}
+.connection-strip strong{font-size:9px;letter-spacing:1.8px;color:#d7d3ff}
+.connection-strip p{margin:5px 0 0;font-size:10px;line-height:1.6;color:#a7b4d1}
+.connection-strip .module-state{flex-shrink:0;margin:0}
+.foot{color:#637b9f;font-size:8px;letter-spacing:1.3px;margin-top:28px}
+#codeRain{opacity:.12}
+@media(max-width:760px){
+ main{padding-top:25px}
+ .grid{grid-template-columns:1fr;gap:12px}
+ .center{grid-row:1;min-height:300px}
+ .three{grid-template-columns:1fr;gap:12px}
+ .service-panel{min-height:0}
+ .command{flex-wrap:wrap}
+ .command input{flex-basis:100%}
+ .command button{flex:1}
+ .connection-strip{align-items:flex-start;flex-wrap:wrap}
+ .connection-strip>div:nth-child(2){flex:1;min-width:180px}
+ .connection-strip .module-state{margin-left:40px}
+}
+@media (orientation:landscape) and (max-height:600px){
+ main{padding-top:12px}
+ .grid{grid-template-columns:minmax(0,1fr) minmax(250px,1.3fr) minmax(0,1fr)}
+ .center{min-height:285px}
+ .orb{width:155px;height:155px}
+ .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+
+</head>
+<body>
+<canvas id="codeRain" aria-hidden="true"></canvas>
+<header><strong><span class="brand-mark">✦</span> STARK <em>INTELLIGENCE</em></strong><b><i class="live-dot"></i> INTERFACE ATIVA</b></header>
+<main>
+<div class="kicker">PERSONAL ARTIFICIAL INTELLIGENCE SYSTEM</div><h1>J.A.R.V.I.<span>S</span></h1><div class="sub">NEURAL INTERFACE <span>•</span> VOICE CONTROL <span>•</span> SECURE CORE</div>
+<section class="grid">
+<div class="panel"><h2>HORA E DATA</h2><div class="value" id="clock">--:--:--</div><div class="muted" id="date">Carregando...</div></div>
+<div class="panel center"><div class="hud"><span>NEURAL LINK // ACTIVE<br>0x7F3A 0x91C2</span><span>CORE TEMP: 32.8°C<br>SYNC: 99.8%</span><span>SCANNING ENVIRONMENT<br>DATA STREAM OK</span><span>J.A.R.V.I.S. AI CORE<br>SECURE CHANNEL</span></div><button class="orb" id="mic"><span><strong>J.A.R.V.I.S.</strong><small>TOQUE PARA FALAR</small></span></button><div class="hint" id="state">Aguardando seu comando</div></div>
+<div class="panel system-panel"><h2>ESTADO DO NÚCLEO</h2><div class="value"><span class="status-orb"></span> PRONTO</div><div class="muted">Interface local ativa.<br>Microfone e voz dependem das permissões do navegador.</div><div class="mini-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+</section>
+<section class="three">
+<div class="panel service-panel"><div class="service-icon">◷</div><h2>GOOGLE CALENDAR</h2><div class="value">AGENDA</div><div class="muted">Módulo preparado para eventos e lembretes. A conta ainda precisa ser conectada a este site.</div><span class="module-state">AGUARDANDO INTEGRAÇÃO</span></div>
+<div class="panel service-panel"><div class="service-icon">✉</div><h2>GMAIL</h2><div class="value">MENSAGENS</div><div class="muted">Módulo preparado para mensagens. A conexão do ChatGPT não conecta automaticamente este site.</div><span class="module-state">AGUARDANDO INTEGRAÇÃO</span></div>
+<div class="panel service-panel"><div class="service-icon">⌁</div><h2>CLIMA</h2><div class="value">AMBIENTE</div><div class="muted">Módulo preparado para previsão do tempo. Dados ao vivo ainda não estão integrados.</div><span class="module-state">AGUARDANDO INTEGRAÇÃO</span></div>
+</section>
+<div class="command"><input id="q" placeholder="Digite aqui o que deseja..." autocomplete="off"><button id="send">ENVIAR</button><button class="alt" id="repeat">REPETIR VOZ</button></div>
+<div class="command" style="align-items:center">
+  <label for="voiceSelect" style="font-size:11px;color:#9ddff0;letter-spacing:1px">VOZ DO J.A.R.V.I.S.</label>
+  <select id="voiceSelect" aria-label="Escolher voz" style="flex:1;min-width:0;padding:12px;border-radius:9px;background:#061522;border:1px solid var(--line);color:white">
+    <option value="">Carregando vozes disponíveis...</option>
+  </select>
+  <button class="alt" id="testVoice">TESTAR VOZ</button>
+</div>
+<div class="answer-shell"><div class="answer-label"><span>RESPOSTA DO SISTEMA</span><span class="answer-pulse"></span></div><div class="answer" id="answer">Olá. J.A.R.V.I.S. está aguardando seu comando.</div></div>
+<section class="connection-strip">
+  <div class="connection-symbol">✧</div>
+  <div><strong>CONEXÃO COM CHATGPT</strong><p>Pronta para integração segura. Para conversar com o ChatGPT de verdade, ainda é necessário configurar a API da OpenAI em um servidor protegido.</p></div>
+  <span class="module-state pending">NÃO CONFIGURADA</span>
+</section>
+<div class="foot">J.A.R.V.I.S. • VOZ E MICROFONE DO NAVEGADOR — IA E CONTAS EXTERNAS AINDA NÃO CONECTADAS</div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function tick(){let d=new Date();el('clock').textContent=d.toLocaleTimeString('pt-BR');el('date').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});}
+tick();setInterval(tick,1000);
+
+let availableVoices=[];
+let selectedVoiceName=localStorage.getItem('jarvisVoiceName')||'';
+let currentRecognition=null;
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  availableVoices=speechSynthesis.getVoices();
+  const select=el('voiceSelect');
+  if(!select)return;
+  const previous=selectedVoiceName||select.value;
+  select.innerHTML='';
+  if(!availableVoices.length){
+    const opt=document.createElement('option');opt.value='';opt.textContent='Nenhuma voz do aparelho foi encontrada';select.appendChild(opt);return;
+  }
+  const sorted=[...availableVoices].sort((a,b)=>{
+    const apt=/^pt(-|_)?br/i.test(a.lang)?0:/^pt/i.test(a.lang)?1:2;
+    const bpt=/^pt(-|_)?br/i.test(b.lang)?0:/^pt/i.test(b.lang)?1:2;
+    return apt-bpt || a.name.localeCompare(b.name);
+  });
+  sorted.forEach(v=>{
+    const opt=document.createElement('option');
+    opt.value=v.name;
+    opt.textContent=v.name+' — '+v.lang+(v.default?' (padrão)':'');
+    select.appendChild(opt);
+  });
+  const saved=sorted.find(v=>v.name===previous);
+  const naturalPt=sorted.find(v=>/^pt-BR$/i.test(v.lang)&&/natural|neural|online/i.test(v.name))
+    ||sorted.find(v=>/^pt-BR$/i.test(v.lang))
+    ||sorted.find(v=>/^pt/i.test(v.lang))
+    ||sorted[0];
+  select.value=saved?saved.name:naturalPt.name;
+  selectedVoiceName=select.value;
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged=loadVoices;
+}
+el('voiceSelect').addEventListener('change',()=>{
+  selectedVoiceName=el('voiceSelect').value;
+  try{localStorage.setItem('jarvisVoiceName',selectedVoiceName);}catch(e){}
+  el('state').textContent='Voz selecionada. Toque em TESTAR VOZ para ouvir.';
+});
+function getSelectedVoice(){
+  loadVoices();
+  return availableVoices.find(v=>v.name===el('voiceSelect').value)
+    ||availableVoices.find(v=>/^pt-BR$/i.test(v.lang))
+    ||availableVoices.find(v=>/^pt/i.test(v.lang))
+    ||null;
+}
+function say(t){
+  if(!('speechSynthesis' in window)){el('state').textContent='Este navegador não oferece síntese de voz.';return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='pt-BR';u.rate=0.96;u.pitch=1.0;u.volume=1;
+  const voice=getSelectedVoice();if(voice){u.voice=voice;u.lang=voice.lang||'pt-BR';}
+  u.onstart=()=>el('state').textContent='J.A.R.V.I.S. está falando';
+  u.onend=()=>el('state').textContent='Aguardando seu comando';
+  u.onerror=()=>el('state').textContent='Não foi possível reproduzir esta voz. Escolha outra.';
+  speechSynthesis.speak(u);
+}
+el('testVoice').onclick=()=>say('Olá. Eu sou o J.A.R.V.I.S. Estou pronto para ouvir você. Como posso ajudar?');
+
+function respond(q){
+ let s=q.toLowerCase(),a;
+ if(s.includes('hora'))a='Agora são '+new Date().toLocaleTimeString('pt-BR')+'.';
+ else if(s.includes('data')||s.includes('hoje'))a='Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'.';
+ else if(s.includes('nome')||s.includes('quem é você'))a='Sou JARVIS, sua interface de assistência pessoal.';
+ else if(s.includes('agenda')||s.includes('calendário')||s.includes('evento'))a='A área da agenda está preparada, mas esta página ainda não está conectada à sua conta Google.';
+ else if(s.includes('gmail')||s.includes('email')||s.includes('e-mail'))a='A área do Gmail está preparada, mas esta página ainda não está conectada à sua conta.';
+ else if(s.includes('clima')||s.includes('tempo'))a='O serviço de clima ao vivo ainda não foi conectado.';
+ else a='Entendi seu comando: '+q+'. Para responder perguntas gerais, esta página precisa de uma conexão com um serviço de inteligência artificial.';
+ el('answer').textContent=a;say(a);
+}
+el('send').onclick=()=>{let q=el('q').value.trim();if(q)respond(q);el('q').value='';};
+el('q').addEventListener('keydown',e=>{if(e.key==='Enter')el('send').click();});
+el('repeat').onclick=()=>say(el('answer').textContent);
+
+async function startListening(){
+ if(currentRecognition){
+   try{currentRecognition.stop();}catch(e){}
+   currentRecognition=null;
+   el('state').textContent='Microfone pausado';
+   return;
+ }
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){
+   el('state').textContent='Este navegador não oferece reconhecimento de fala. Use Google Chrome atualizado.';
+   return;
+ }
+ if(location.protocol!=='https:' && location.hostname!=='localhost' && location.protocol!=='file:'){
+   el('state').textContent='Para usar o microfone, abra esta página por HTTPS.';
+   return;
+ }
+ try{
+   el('state').textContent='Verificando permissão do microfone...';
+   if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+     stream.getTracks().forEach(track=>track.stop());
+   } else if(location.protocol!=='file:'){
+     el('state').textContent='Não consegui acessar o microfone neste navegador. Abra pelo Chrome em HTTPS.';
+     return;
+   }
+   const r=new R();
+   currentRecognition=r;
+   r.lang='pt-BR';r.interimResults=true;r.continuous=false; r.maxAlternatives=1;
+   r.onstart=()=>{el('state').textContent='Estou ouvindo você. Fale agora...';el('mic').querySelector('small').textContent='OUVINDO...';el('mic').classList.add('listening');};
+   r.onresult=e=>{
+     let transcript='';
+     for(let i=e.resultIndex;i<e.results.length;i++){
+       transcript+=e.results[i][0].transcript;
+     }
+     el('q').value=transcript.trim();
+     const last=e.results[e.results.length-1];
+     if(last && last.isFinal && transcript.trim())respond(transcript.trim());
+   };
+   r.onerror=e=>{
+     const messages={
+       'not-allowed':'Permissão negada. Libere Microfone nas permissões do Chrome e do Android.',
+       'service-not-allowed':'O serviço de reconhecimento foi bloqueado pelo navegador.',
+       'audio-capture':'Não encontrei um microfone. Verifique o aparelho.',
+       'no-speech':'Não detectei fala. Fale perto do celular e tente novamente.',
+       'network':'Falha de internet no reconhecimento de voz. Confira sua conexão.',
+       'aborted':'A escuta foi interrompida.'
+     };
+     el('state').textContent=messages[e.error]||('Erro no microfone: '+e.error);
+   };
+   r.onend=()=>{
+     currentRecognition=null;
+     el('mic').querySelector('small').textContent='TOQUE PARA FALAR';el('mic').classList.remove('listening');
+     if(el('state').textContent==='Estou ouvindo você. Fale agora...')el('state').textContent='Escuta encerrada. Toque para falar novamente.';
+   };
+   r.start();
+ }catch(err){
+   currentRecognition=null;
+   if(err.name==='NotAllowedError'||err.name==='PermissionDeniedError')
+     el('state').textContent='Microfone bloqueado. No Android, permita o microfone para o Chrome e para este site.';
+   else if(err.name==='NotFoundError')
+     el('state').textContent='Nenhum microfone foi encontrado.';
+   else if(err.name==='NotReadableError')
+     el('state').textContent='O microfone está sendo usado por outro aplicativo.';
+   else
+     el('state').textContent='Não consegui abrir o microfone. Tente no Chrome com HTTPS.';
+   el('mic').querySelector('small').textContent='TOQUE PARA FALAR';el('mic').classList.remove('listening');
+ }
+}
+el('mic').onclick=startListening;
+
+// Chuva de caracteres/código animada ao fundo, leve para celular.
+(()=>{
+ const c=document.getElementById('codeRain'),ctx=c.getContext('2d');
+ let w=0,h=0,cols=[],font=12;
+ const chars='01アイウエオ{}[]<>/\\$#JARVIS';
+ function resize(){const dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);font=w<600?10:12;cols=Array(Math.ceil(w/font)).fill(0).map(()=>Math.random()*-h/font);}
+ addEventListener('resize',resize);resize();
+ function draw(){ctx.fillStyle='rgba(2,6,17,.13)';ctx.fillRect(0,0,w,h);ctx.font=font+'px monospace';
+   for(let i=0;i<cols.length;i++){const ch=chars[Math.floor(Math.random()*chars.length)];const x=i*font,y=cols[i]*font;
+    ctx.fillStyle=Math.random()>.96?'#c9a8ff':'#54dfffa8';ctx.fillText(ch,x,y);
+    if(y>h&&Math.random()>.975)cols[i]=0;else cols[i]+=.42;
+   }requestAnimationFrame(draw);}
+ draw();
+})();
+
+</script>
+<script>
+(async function () {
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape');
+    }
+  } catch (_) {
+    // O navegador pode exigir instalação em tela cheia; use a rotação automática do celular.
+  }
+})();
+</script>
+\n</body></html>
